@@ -876,6 +876,12 @@ export class Player {
     if (frames && frames.pending() && this.frameWanted()) this.takeFrame(this.epoch, at => frames.take(at, this.playbackRate()));
     if (!this.cfg.fg || !this.stream || !this.pacer) return;
     const tick = this.pacer.tick(now);
+    // [DEBUG-fg1] cadence recorder: what every display tick decided to show
+    if (!this.tickLog) this.tickLog = [];
+    const pf = tick.present && tick.present.frame;
+    this.tickLog.push({ t: now, shown: pf ? ('output' in pf ? 'o' + pf.output : 's' + pf.source) : null,
+      factor: tick.factor, dropped: tick.dropped || 0 });
+    if (this.tickLog.length > 7200) this.tickLog.splice(0, 3600);
     if (tick.present) {
       const f = tick.present.frame;
       if ('output' in f) {

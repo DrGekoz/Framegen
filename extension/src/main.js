@@ -359,6 +359,8 @@ export async function boot() {
   }
   if (bench) installBenchBridge({ token: bench, settings, player, version: VERSION, start: toggle, biggestVideo });
   window.__framegenDiagnostics = () => player.status();
+  // [DEBUG-fg1] raw per-tick cadence log (see player.tickBody)
+  window.__framegenTicks = (n = 3000) => (player.tickLog || []).slice(-n);
   window.addEventListener('pagehide', () => { if (player.isRunning()) player.stop(); });
 }
 
